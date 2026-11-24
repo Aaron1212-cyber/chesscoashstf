@@ -1,0 +1,22 @@
+name: build-ipa
+on: workflow_dispatch
+jobs:
+  build:
+    runs-on: macos-26
+    steps:
+      - uses: actions/checkout@v4
+      - run: brew install xcodegen
+      - run: |
+          curl -L -o ChessReview/Resources/nn-1111cefa1111.nnue https://tests.stockfishchess.org/api/nn/nn-1111cefa1111.nnue
+          curl -L -o ChessReview/Resources/nn-37f18f62d772.nnue https://tests.stockfishchess.org/api/nn/nn-37f18f62d772.nnue
+      - run: xcodegen
+      - run: |
+          xcodebuild -project ChessReview.xcodeproj -scheme ChessReview -configuration Release \
+            -sdk iphoneos -derivedDataPath build \
+            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" build
+          mkdir Payload && cp -R build/Build/Products/Release-iphoneos/ChessReview.app Payload/
+          zip -r ChessReview.ipa Payload
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ipa
+          path: ChessReview.ipa
