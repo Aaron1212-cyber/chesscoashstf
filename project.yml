@@ -1,0 +1,36 @@
+name: ChessReview
+options:
+  bundleIdPrefix: dev.aaron
+  deploymentTarget:
+    iOS: "17.0"
+packages:
+  ChessKitEngine:
+    url: https://github.com/chesskit-app/chesskit-engine
+    from: 0.7.0
+targets:
+  ChessReview:
+    type: application
+    platform: iOS
+    sources: [ChessReview]
+    dependencies:
+      - package: ChessKitEngine
+    settings:
+      base:
+        SWIFT_VERSION: "5.0"
+        PRODUCT_BUNDLE_IDENTIFIER: dev.aaron.chessreview
+        GENERATE_INFOPLIST_FILE: YES
+        INFOPLIST_KEY_UILaunchScreen_Generation: YES
+        INFOPLIST_KEY_CFBundleDisplayName: "Chess Review"
+        TARGETED_DEVICE_FAMILY: "1,2"
+        INFOPLIST_KEY_UISupportedInterfaceOrientations: "UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight"
+        INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad: "UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight UIInterfaceOrientationPortraitUpsideDown"
+  ChessReviewTests:
+    type: bundle.unit-test
+    platform: iOS
+    sources: [ChessReviewTests]
+    dependencies:
+      - target: ChessReview
+    settings:
+      base:
+        SWIFT_VERSION: "5.0"
+        GENERATE_INFOPLIST_FILE: YES
