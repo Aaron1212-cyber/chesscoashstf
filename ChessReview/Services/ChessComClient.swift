@@ -43,11 +43,10 @@ actor ChessComClient: GameProvider {
     static let shared = ChessComClient()
 
     enum APIError: LocalizedError {
-        case notFound, http(Int)
+        case http(Int, String, String)   // status, url, body snippet
         var errorDescription: String? {
             switch self {
-            case .notFound: return "Player not found."
-            case .http(let c): return "Chess.com returned HTTP \(c)."
+            case .http(let c, let u, let b): return "HTTP \(c) for \(u)\n\(b)"
             }
         }
     }
@@ -58,11 +57,14 @@ actor ChessComClient: GameProvider {
 
     private func get<T: Decodable>(_ url: URL, as: T.Type) async throws -> T {
         var req = URLRequest(url: url)
-        req.setValue("ChessReviewApp/0.1 (personal project)", forHTTPHeaderField: "User-Agent")
+        req.setValue("ChessReviewApp/0.1 (username: aaronrpe2; personal project)", forHTTPHeaderField: "User-Agent")
+        req.setValue("application/json", forHTTPHeaderField: "Accept")
         let (data, resp) = try await URLSession.shared.data(for: req)
         let code = (resp as? HTTPURLResponse)?.statusCode ?? 0
-        if code == 404 { throw APIError.notFound }
-        guard code == 200 else { throw APIError.http(code) }
+        guard code == 200 else {
+            let body = String(data: data.prefix(160), encoding: .utf8) ?? ""
+            throw APIError.http(code, url.absoluteString, body)
+        }
         return try decoder.decode(T.self, from: data)
     }
 
